@@ -10,8 +10,8 @@ jobs:
     name: Tests, lint and frontend build
     if: github.repository == 'SatoshiAndKin/diskovarr'
     runs-on:
-      group: ski-ci-public-linux
-      labels: ski-kvm-public-pr
+      group: ski-ci-public-tests
+      labels: ski-kvm-public-tests
     permissions:
       contents: read
     steps:
@@ -19,6 +19,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Verify the event revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Resolve the production runtime and application version
         id: meta
         shell: bash
@@ -52,14 +54,14 @@ jobs:
     name: Linux AMD64 runtime
     permissions:
       contents: read
-    uses: SatoshiAndKin/diskovarr/.github/workflows/production-image-reviewed.yml@89e685cb00195e84970390feb926faa5300de585
+    uses: ./.github/workflows/production-image-reviewed.yml
     with:
       platform: linux/amd64
   image_arm64:
     name: Linux ARM64 runtime
     permissions:
       contents: read
-    uses: SatoshiAndKin/diskovarr/.github/workflows/production-image-reviewed.yml@89e685cb00195e84970390feb926faa5300de585
+    uses: ./.github/workflows/production-image-reviewed.yml
     with:
       platform: linux/arm64
   required:
@@ -67,8 +69,8 @@ jobs:
     if: ${{ always() && !cancelled() }}
     needs: [validate, image_amd64, image_arm64]
     runs-on:
-      group: ski-ci-public-linux
-      labels: ski-kvm-public-pr
+      group: ski-ci-public-tests
+      labels: ski-kvm-public-tests
     permissions: {}
     steps:
       - name: Require every validation and shipped image

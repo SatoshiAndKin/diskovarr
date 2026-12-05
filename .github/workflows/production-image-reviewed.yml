@@ -14,8 +14,8 @@ jobs:
     name: Production image (${{ inputs.platform }})
     if: ${{ github.repository == 'SatoshiAndKin/diskovarr' && (inputs.platform == 'linux/amd64' || inputs.platform == 'linux/arm64') }}
     runs-on:
-      group: ski-ci-public-linux
-      labels: ski-kvm-public-pr
+      group: ski-ci-public-tests
+      labels: ski-kvm-public-tests
     permissions:
       contents: read
     env:
@@ -26,6 +26,8 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Verify the event revision
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
       - name: Resolve the production runtime and application version
         id: meta
         shell: bash
