@@ -45,7 +45,7 @@ jobs:
           npm ci --prefix server
           npm ci --prefix tuberr
       - name: Run the complete test suite
-        run: npm test
+        run: npm test -- --bail=1
       - name: Lint
         run: npm run lint
       - name: Build the frontend
