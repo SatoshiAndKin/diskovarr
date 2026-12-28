@@ -43,6 +43,17 @@ jobs:
               output.write(f'node_version={pins[0][0]}\nversion={version}\n')
               output.write('runtime_base=' + re.search(r'(?mi)^FROM\s+(node:\S+)', dockerfile)[1] + '\n')
           PY
+      - name: Set up the isolated production builder
+        id: builder
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        with:
+          version: v0.39.1
+          cache-binary: false
+          driver-opts: |
+            image=moby/buildkit@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
       - name: Keep ARM64 emulation mounted for this isolated job
         if: inputs.platform == 'linux/arm64'
         shell: bash
@@ -54,7 +65,7 @@ jobs:
           # Resolve the native leaf of the same pinned production index. The
           # classic Docker image store cannot cache both architectures under
           # one index digest, so the inert keeper uses its own leaf reference.
-          docker manifest inspect "$RUNTIME_BASE" > "$RUNNER_TEMP/diskovarr-node-index.json"
+          docker buildx imagetools inspect --raw "$RUNTIME_BASE" > "$RUNNER_TEMP/diskovarr-node-index.json"
           keeper_image=$(python3 - <<'PY'
           import json, os, pathlib, re
           index = json.loads((pathlib.Path(os.environ['RUNNER_TEMP']) / 'diskovarr-node-index.json').read_text())
@@ -84,17 +95,6 @@ jobs:
         run: |
           docker run --rm --platform "$PLATFORM" --network none \
             --entrypoint /usr/local/bin/node "$RUNTIME_BASE" --version
-      - name: Set up the isolated production builder
-        id: builder
-        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
-        with:
-          version: v0.39.1
-          cache-binary: false
-          driver-opts: |
-            image=moby/buildkit@sha256:baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c
-          buildkitd-config-inline: |
-            [registry."docker.io"]
-              mirrors = ["mirror.gcr.io"]
       - name: Build and load the shipped runtime without publishing
         id: build
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
