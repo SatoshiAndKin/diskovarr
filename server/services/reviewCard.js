@@ -133,7 +133,7 @@ function buildTree({ posterUri, avatarUri, username, title, year, rating, review
   return el('div', {
     display: 'flex',
     flexDirection: square ? 'column' : 'row',
-    width: '100%', padding: square ? 64 : 60, gap: square ? 40 : 56,
+    boxSizing: 'border-box', width: '100%', padding: square ? 64 : 60, gap: square ? 40 : 56,
     // full: no fixed height — satori sizes the card to its content; stretch keeps
     // the branding pinned to the bottom when the text is shorter than the poster.
     ...(full ? { minHeight: 630, alignItems: 'stretch' } : { height: '100%', alignItems: square ? 'center' : 'flex-start' }),
